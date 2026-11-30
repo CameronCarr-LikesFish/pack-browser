@@ -22,11 +22,11 @@ function store(mode, action) {
 }
 
 async function open(file) {
-  const zip = await openZip(file);
-  const manifest = await zip.json('manifest.json');
+  const pack = await openPack(file);
+  const manifest = await pack.json('manifest.json');
   if (manifest.format !== 1 && manifest.format !== 2) throw new Error('This export is from a different version of the mod.');
   const [items, sets, crafting, types, report] = await Promise.all(
-    ['items.json', 'sets.json', 'crafting.json', 'categories.json', 'report.json'].map(n => zip.json(n)));
+    ['items.json', 'sets.json', 'crafting.json', 'categories.json', 'report.json'].map(n => pack.json(n)));
   const search = items.map(i => ((i.n || '') + ' ' + (i.id || '')).toLowerCase());
   const madeBy = new Map();
   const usedIn = new Map();
@@ -40,7 +40,7 @@ async function open(file) {
       }
     }
   });
-  return { zip, manifest, items, sets, crafting, types, report, search, madeBy, usedIn,
+  return { pack, manifest, items, sets, crafting, types, report, search, madeBy, usedIn,
            size: file.size, pictures: new Map() };
 }
 
@@ -90,7 +90,7 @@ function el(tag, attributes, ...children) {
 
 function picture(name) {
   if (!data.pictures.has(name)) {
-    data.pictures.set(name, data.zip.blob(name, 'image/png').then(URL.createObjectURL));
+    data.pictures.set(name, data.pack.blob(name, 'image/png').then(URL.createObjectURL));
   }
   return data.pictures.get(name);
 }
