@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a1a1f">
+<title>Pack browser (test)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1a1a1f; color: #eee; font: 16px/1.4 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: #24242c; padding: 8px; }
+  nav { display: flex; gap: 8px; margin-bottom: 8px; }
+  nav a { flex: 1; text-align: center; padding: 8px; border-radius: 6px; background: #33333f; color: #eee; text-decoration: none; }
+  nav a.on { background: #4b63b8; }
+  input[type=search] { width: 100%; padding: 10px; font-size: 16px; border-radius: 6px; border: 1px solid #555; background: #111; color: #eee; }
+  main { padding: 8px; max-width: 760px; margin: 0 auto; }
+  button, .file { display: inline-block; padding: 10px 14px; border: 0; border-radius: 6px; background: #4b63b8; color: #fff; font-size: 16px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid #333; color: #eee; text-decoration: none; }
+  .row small { color: #999; display: block; overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+  .icon { display: inline-block; width: 40px; height: 40px; flex: none; background-size: 1600% 1600%; image-rendering: pixelated; }
+  .message { padding: 10px; border-radius: 6px; background: #5a2e2e; margin-bottom: 8px; }
+  .lines { overflow-wrap: anywhere; background: #14101c; border: 1px solid #40305a; border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; }
+  .chips span { display: inline-block; background: #33333f; border-radius: 4px; padding: 2px 6px; margin: 2px; font-size: 13px; overflow-wrap: anywhere; }
+  .recipe { position: relative; background: #8b8b8b; border-radius: 6px; margin: 8px 0; }
+  .slot { position: absolute; background: #5a5a5a; padding: 0; border-radius: 2px; }
+  .slot.out { background: #6b5a2e; }
+  .slot .icon { width: 100%; height: 100%; }
+  .slot b { position: absolute; right: 1px; bottom: 0; font-size: 11px; text-shadow: 1px 1px #000; }
+  .slot i { position: absolute; left: 1px; top: -2px; font-size: 10px; font-style: normal; text-shadow: 1px 1px #000; }
+  .choices { background: #24242c; border-radius: 6px; padding: 4px 8px; margin-bottom: 8px; }
+  img.sample { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .slot.clear { background: transparent; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 6px; border-bottom: 1px solid #333; vertical-align: top; }
+</style>
+</head>
+<body>
+<header id="header" hidden>
+  <nav>
+    <a href="#items" data-tab="items">Items</a>
+    <a href="#types" data-tab="types">Recipe types</a>
+    <a href="#about" data-tab="about">About</a>
+  </nav>
+  <input id="search" type="search" placeholder="Search name or id, @mod, #tag" autocomplete="off">
+</header>
+<main>
+  <div id="message" class="message" hidden></div>
+  <section id="picker" hidden>
+    <h2>Choose your export</h2>
+    <p>In the game, run <b>/tierlist phonetest</b>. Put <b>tierlists/phone/test.pack</b> on this phone or in your Google Drive, then choose it here.</p>
+    <label class="file">Choose file <input id="file" type="file" hidden></label>
+  </section>
+  <section id="view"></section>
+</main>
+<script src="zip.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

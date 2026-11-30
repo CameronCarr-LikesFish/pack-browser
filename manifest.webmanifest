@@ -1,0 +1,8 @@
+{
+  "name": "Pack browser (test)",
+  "short_name": "Pack browser",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1a1a1f",
+  "theme_color": "#1a1a1f"
+}
