@@ -1,6 +1,6 @@
 // Keeps the app itself on the phone so it opens with no connection. Raise the number after a change.
-const CACHE = 'packbrowser-5';
-const FILES = ['./', 'index.html', 'app.js', 'pack.js', 'manifest.webmanifest'];
+const CACHE = 'packbrowser-6';
+const FILES = ['./', 'index.html', 'app.js', 'board.js', 'lists.js', 'pack.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   // 'reload' fetches fresh copies; the browser's own cache could otherwise hand back the old ones.

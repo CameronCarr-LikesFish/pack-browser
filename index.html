@@ -21,6 +21,7 @@
   [hidden] { display: none !important; }
   .icon { display: inline-block; width: 40px; height: 40px; flex: none; background-size: 1600% 1600%; image-rendering: pixelated; }
   .message { padding: 10px; border-radius: 6px; background: #5a2e2e; margin-bottom: 8px; }
+  .message.good { background: #2e4a3a; }
   .lines { overflow-wrap: anywhere; background: #14101c; border: 1px solid #40305a; border-radius: 6px; padding: 8px 10px; white-space: pre-wrap; }
   .chips span { display: inline-block; background: #33333f; border-radius: 4px; padding: 2px 6px; margin: 2px; font-size: 13px; overflow-wrap: anywhere; }
   .recipe { position: relative; background: #8b8b8b; border-radius: 6px; margin: 8px 0; }
@@ -32,6 +33,44 @@
   .choices { background: #24242c; border-radius: 6px; padding: 4px 8px; margin-bottom: 8px; }
   img.sample { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
   .slot.clear { background: transparent; }
+  button:disabled { opacity: .4; }
+  button.on { background: #2f8f4f; }
+  button.quiet { background: #4a3a3a; }
+  button.wide { display: block; width: 100%; margin: 6px 0; text-align: left; }
+  h2.title { margin: 4px 0; }
+  .toolbar, .buttons, #actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .toolbar button, #actions button, .buttons button { padding: 8px 10px; font-size: 15px; }
+  .hint { color: #aab; min-height: 1.4em; margin: 6px 0; font-size: 14px; }
+  .band { display: flex; border-bottom: 1px solid #000; background: #22222a; min-height: 88px; }
+  .band.target { outline: 2px dashed #fff; outline-offset: -2px; }
+  .label { position: relative; flex: none; width: 88px; border: 0; border-radius: 0; color: #000; padding: 0;
+           text-align: center; overflow: hidden; line-height: 1.05; font-weight: 600; font-size: 30px; }
+  /* The name never makes its row taller; it shrinks to fit the box instead. */
+  .label .fit { position: absolute; inset: 3px; display: flex; align-items: center; justify-content: center; }
+  .label .txt { display: block; max-width: 100%; }
+  .label.tray { background: #44444f; color: #ddd; font-weight: 400; }
+  .cells { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; padding: 2px; min-height: 88px; }
+  .cell { position: relative; width: 44px; height: 44px; padding: 2px; border: 2px solid transparent; border-radius: 4px;
+          background: transparent; }
+  .cell.picked { border-color: #fff; background: #5090ff66; }
+  .cell .icon { display: block; width: 100%; height: 100%; }
+  .cell img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .cell .ph { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; background: #55555f;
+              font-size: 12px; color: #fff; }
+  .cell b { position: absolute; right: 0; bottom: 0; font-size: 10px; background: #000c; padding: 0 2px; color: #fff; }
+  .cell i { position: absolute; width: 8px; height: 8px; top: 1px; }
+  .cell i.note { right: 1px; background: #ffe040; }
+  .cell i.new { left: 1px; background: #40e0ff; }
+  #actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #24242cf2; padding: 8px;
+             border-top: 1px solid #555; }
+  #actions .count { color: #ccd; margin-right: 4px; }
+  body.picking main { padding-bottom: 150px; }
+  .modal { position: fixed; inset: 0; z-index: 9; background: #000a; display: flex; align-items: center; justify-content: center; }
+  .dialog { background: #24242c; border-radius: 8px; padding: 14px; width: min(92vw, 380px); max-height: 90vh; overflow: auto; }
+  .dialog input[type=text] { width: 100%; padding: 10px; font-size: 16px; border-radius: 6px; border: 1px solid #555; background: #111; color: #eee; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .swatch { width: 40px; height: 40px; padding: 0; border: 3px solid transparent; }
+  .swatch.on { border-color: #fff; }
   table { border-collapse: collapse; width: 100%; }
   td { padding: 6px; border-bottom: 1px solid #333; vertical-align: top; }
 </style>
@@ -40,7 +79,8 @@
 <header id="header" hidden>
   <nav>
     <a href="#items" data-tab="items">Items</a>
-    <a href="#types" data-tab="types">Recipe types</a>
+    <a href="#lists" data-tab="lists">Lists</a>
+    <a href="#types" data-tab="types">Recipes</a>
     <a href="#about" data-tab="about">About</a>
   </nav>
   <input id="search" type="search" placeholder="Search name or id, @mod, #tag" autocomplete="off">
@@ -54,7 +94,10 @@
   </section>
   <section id="view"></section>
 </main>
+<div id="actions" hidden></div>
+<script src="lists.js"></script>
 <script src="pack.js"></script>
+<script src="board.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -34,6 +34,7 @@ async function openPack(blob) {
 
   return {
     has: name => entries.has(name),
+    names: () => [...entries.keys()],
     blob: read,
     json: async name => JSON.parse(await (await read(name)).text()),
   };

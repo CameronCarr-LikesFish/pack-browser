@@ -28,6 +28,13 @@ async function open(file) {
   const [items, sets, crafting, types, report] = await Promise.all(
     ['items.json', 'sets.json', 'crafting.json', 'categories.json', 'report.json'].map(n => pack.json(n)));
   const search = items.map(i => ((i.n || '') + ' ' + (i.id || '')).toLowerCase());
+  // How lists find their pictures: by the key the game gave each item, else by its plain id.
+  const byKey = new Map();
+  const byRegistry = new Map();
+  items.forEach((i, n) => {
+    if (i.k && !byKey.has(i.k)) byKey.set(i.k, n);
+    if (i.id && !byRegistry.has(i.id)) byRegistry.set(i.id, n);
+  });
   const madeBy = new Map();
   const usedIn = new Map();
   crafting.forEach((recipe, r) => {
@@ -40,7 +47,7 @@ async function open(file) {
       }
     }
   });
-  return { pack, manifest, items, sets, crafting, types, report, search, madeBy, usedIn,
+  return { pack, manifest, items, sets, crafting, types, report, search, byKey, byRegistry, madeBy, usedIn,
            size: file.size, pictures: new Map() };
 }
 
@@ -57,7 +64,10 @@ async function loadExport(file) {
   }
   forget();
   data = opened;
+  resolved.clear();
   let warning = '';
+  const merged = await mergePackLists(opened);
+  const kinds = Object.entries(merged).map(([k, v]) => v + ' ' + k).join(', ');
   try {
     await store('readwrite', s => s.put(file, 'export'));
     if (navigator.storage && navigator.storage.persist) await navigator.storage.persist();
@@ -65,7 +75,7 @@ async function loadExport(file) {
     warning = 'The phone could not keep this file (' + (e && e.name || e) + '). It works until you close the app.';
   }
   loadSeconds = (performance.now() - started) / 1000;
-  say(warning);
+  say(warning || (kinds ? 'Lists from the game: ' + kinds + '.' : ''), !warning);
   location.hash = '#about';
   show();
   return true;
@@ -76,8 +86,9 @@ function forget() {
 }
 
 // ---- drawing ----
-function say(text) {
+function say(text, good) {
   $('message').hidden = !text;
+  $('message').classList.toggle('good', !!good);
   $('message').textContent = text;
 }
 
@@ -181,6 +192,7 @@ function itemPage(n) {
     item.x && item.x.length ? el('div', { className: 'lines' }, item.x.join('\n')) : null,
     facts ? el('p', {}, facts) : null,
     el('div', { className: 'chips' }, ...(item.t || []).map(t => el('span', {}, '#' + t))),
+    el('p', {}, el('button', { textContent: 'Add to a tier list', onclick: () => addToListDialog(n) })),
     recipeList('Made from', data.madeBy.get(n) || []),
     recipeList('Used in', data.usedIn.get(n) || []),
   ];
@@ -243,9 +255,13 @@ async function show() {
   $('picker').hidden = !!data;
   if (!data) return;
   const turn = ++drawing;
-  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === page));
+  const tab = page === 'list' ? 'lists' : page === 'type' ? 'types' : page === 'item' ? 'items' : page;
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
+  if (page !== 'list') leaveBoard();
   $('search').hidden = page !== 'items';
   const content = page === 'item' ? itemPage(Number(argument))
+    : page === 'lists' ? listsPage()
+    : page === 'list' ? boardPage(decodeURIComponent(argument || ''))
     : page === 'types' ? typeList()
     : page === 'type' ? typePage(Number(argument))
     : page === 'about' ? await aboutPage()
@@ -266,6 +282,7 @@ $('file').addEventListener('change', () => $('file').files[0] && loadExport($('f
     return;
   }
   try {
+    await loadLocal();
     const kept = await store('readonly', s => s.get('export'));
     if (kept) {
       const started = performance.now();
