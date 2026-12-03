@@ -1,6 +1,6 @@
 // Keeps the app itself on the phone so it opens with no connection. Raise the number after a change.
-const CACHE = 'packbrowser-6';
-const FILES = ['./', 'index.html', 'app.js', 'board.js', 'lists.js', 'pack.js', 'manifest.webmanifest'];
+const CACHE = 'packbrowser-7';
+const FILES = ['./', 'index.html', 'ui.js', 'app.js', 'recipes.js', 'board.js', 'lists.js', 'pack.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   // 'reload' fetches fresh copies; the browser's own cache could otherwise hand back the old ones.
@@ -17,5 +17,6 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(caches.match(event.request).then(kept => kept || fetch(event.request)));
+  // Opening from the home screen may add to the address; it is still the same page.
+  event.respondWith(caches.match(event.request, { ignoreSearch: true }).then(kept => kept || fetch(event.request)));
 });

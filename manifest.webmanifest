@@ -1,5 +1,5 @@
 {
-  "name": "Pack browser (test)",
+  "name": "Pack browser",
   "short_name": "Pack browser",
   "start_url": ".",
   "display": "standalone",
