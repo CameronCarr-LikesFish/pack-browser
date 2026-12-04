@@ -221,7 +221,7 @@ function openList(id) {
   let list;
   try { list = Lists.parse(have.json); } catch (e) { return null; }
   if (!current || current.id !== id) {
-    current = { id, list, picker: Lists.picker(), undo: [], ranging: false, multi: false, find: '', skipped: new Set(), back: null };
+    current = { id, list, picker: Lists.picker(), undo: [], ranging: false, multi: false, find: '', skipped: new Set(), back: null, notedOnly: false };
   } else current.list = list;
   return current;
 }
@@ -274,15 +274,28 @@ function cellFor(e) {
   return cell;
 }
 
+const hasNote = e => !!e.note || e.members.some(m => m.note);
+
+/** An entry in the notes view: its icon with what was written beside it. */
+function notedLine(e) {
+  const notes = [e, ...e.members].filter(x => x.note)
+    .map(x => el('span', {}, el('strong', {}, x.name), ' ', x.note));
+  return el('div', { className: 'noted' }, cellFor(e), el('div', { className: 'grow' }, ...notes));
+}
+
 function band(row) {
-  const entries = row ? row.entries : current.list.tray;
+  const every = row ? row.entries : current.list.tray;
+  const entries = current.notedOnly ? every.filter(hasNote) : every;
+  // The notes view leaves out rows with nothing written in them.
+  if (current.notedOnly && !entries.length) return null;
   const label = el('button', { className: row ? 'label' : 'label tray' },
     el('span', { className: 'fit' }, el('span', { className: 'txt' }, row ? row.label : 'Un­ranked')));
   if (row) {
     label.style.background = hex(row.color);
     label.onclick = () => rowSheet(row);
   }
-  const box = el('div', { className: 'band' }, label, el('div', { className: 'cells' }, ...entries.map(cellFor)));
+  const box = el('div', { className: 'band' }, label,
+    el('div', { className: 'cells' }, ...entries.map(current.notedOnly ? notedLine : cellFor)));
   box.dataset.row = row ? row.id : '';
   return box;
 }
@@ -299,18 +312,23 @@ function drawBoard() {
   };
   const find = el('input', { type: 'search', placeholder: 'Find on this list', value: c.find, enterKeyHint: 'search' });
   find.oninput = () => { c.find = find.value; applyFind(true); };
-  holder.replaceChildren(
+  const noted = Lists.order(c.list).filter(k => hasNote(Lists.top(c.list, k))).length;
+  holder.replaceChildren(...[
     el('div', { className: 'board-head' },
       el('div', { className: 'title-line' }, el('a', { href: '#lists', className: 'back' }, '‹'), name,
         el('button', { className: 'more', textContent: '⋯', onclick: boardMenu })),
       el('div', { className: 'toolbar' },
         el('a', { className: 'button', href: '#rank/' + encodeURIComponent(c.id) }, 'Rank (' + c.list.tray.length + ')'),
         el('a', { className: 'button', href: '#add/' + encodeURIComponent(c.id) }, 'Add'),
+        el('button', { textContent: 'Notes (' + noted + ')', className: c.notedOnly ? 'on' : 'quiet',
+                       onclick: () => { c.notedOnly = !c.notedOnly; drawBoard(); scrollTo(0, 0); } }),
         el('button', { textContent: 'Undo', id: 'undo', disabled: !c.undo.length, onclick: () => { if (undo()) redraw(); } })),
       find),
     ...c.list.rows.map(band),
-    el('p', { className: 'quiet-text' }, 'Unranked: ' + c.list.tray.length + '. Tap to pick, hold to drag.'),
-    band(null));
+    el('p', { className: 'quiet-text' }, c.notedOnly
+      ? (noted ? 'Showing only entries with a note.' : 'Nothing has a note yet. Pick an entry, then tap Note.')
+      : 'Unranked: ' + c.list.tray.length + '. Tap to pick, hold to drag.'),
+    band(null)].filter(Boolean));
   fitLabels(holder);
   applyFind(false);
   paintSelection();
@@ -450,7 +468,7 @@ function combineSelected() {
 
 async function noteSelected() {
   const k = current.picker.first;
-  const note = await ask('Why does it sit here?', Lists.find(current.list, k).note, 500);
+  const note = await ask('Note', Lists.find(current.list, k).note, 500);
   if (note !== null && edit(l => Lists.setNote(l, k, note.trim()))) redraw();
 }
 
@@ -468,7 +486,7 @@ function infoSheet(k) {
   const n = itemFor(e);
   const close = sheet(
     el('div', { className: 'item-head' }, visual(e), el('div', { className: 'grow' }, el('h2', {}, e.name), el('small', {}, e.id))),
-    e.note ? textBlock('Your note', [e.note]) : null,
+    e.note ? textBlock('Note', [e.note]) : null,
     e.members.length ? textBlock('Combined with', e.members.map(m => m.name)) : null,
     ...(n === null ? [] : itemText(n)),
     n === null ? null : el('button', { className: 'wide', textContent: 'Recipes and more',
@@ -503,7 +521,9 @@ function rowSheet(row) {
 // ---- holding and dragging ----
 function wire(holder) {
   holder.addEventListener('click', event => {
-    const cell = event.target.closest('.cell');
+    // In the notes view, tapping the writing picks the entry too.
+    const line = event.target.closest('.noted');
+    const cell = event.target.closest('.cell') || line && line.querySelector('.cell');
     if (swallowClick) { swallowClick = false; return; }
     if (cell) tapCell(cell.dataset.k);
   });
@@ -653,7 +673,7 @@ function rankPage(id) {
         el('div', { className: 'buttons' },
           el('button', { textContent: 'Undo', className: 'quiet', disabled: !c.undo.length, onclick: () => { undo(); draw(); } }),
           el('button', { textContent: 'Note', className: 'quiet', onclick: async () => {
-            const note = await ask('Why does it sit here?', e.note, 500);
+            const note = await ask('Note', e.note, 500);
             if (note !== null) { edit(l => Lists.setNote(l, k, note.trim())); draw(); }
           } }),
           n === null ? null : el('a', { className: 'button quiet', href: '#item/' + n }, 'Recipes'),

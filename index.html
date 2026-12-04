@@ -85,6 +85,10 @@
   .label.tray { background: #44444f; color: #ddd; font-weight: 400; }
   .cells { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; padding: 2px; }
   .cell { position: relative; width: 48px; height: 48px; min-height: 48px; padding: 3px; border: 2px solid transparent; border-radius: 6px; background: transparent; }
+  .noted { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 2px 4px 6px 0; }
+  .noted > div > span { display: block; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 14px; line-height: 1.35; padding: 2px 0; }
+  .toolbar > * { padding-left: 4px; padding-right: 4px; font-size: 15px; }
+  .cell { flex: none; }
   .cell.picked { border-color: #fff; background: #5090ff66; }
   .cell.found { border-color: #ffd84d; }
   .cell.dim { opacity: .18; }
