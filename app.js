@@ -187,6 +187,7 @@ function itemText(n) {
   const facts = Object.entries(item.d || {}).map(([k, v]) => k + ' ' + v).join(' · ');
   return [
     textBlock(null, tooltip),
+    item.gd ? textBlock(item.gs || 'Guide', [item.gd]) : null,
     textBlock('Relic abilities', item.r),
     textBlock('Gear Balancer', item.g),
     facts ? el('p', { className: 'quiet-text' }, facts) : null,
