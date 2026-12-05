@@ -5,7 +5,7 @@
 const Lists = (() => {
   const COLORS = [0xFF7F7F, 0xFFBF7F, 0xFFDF7F, 0xFFFF7F, 0xBFFF7F, 0x7FFF7F,
                   0x7FFFFF, 0x7FBFFF, 0x7F7FFF, 0xFF7FFF, 0xBF7FBF, 0xCFCFCF];
-  const KINDS = ['ITEM', 'MOB', 'MOD'];
+  const KINDS = ['ITEM', 'MOB', 'MOD', 'OTHER'];
   const key = e => e.kind + '|' + e.id;
 
   function text(o, name, what) {

@@ -718,6 +718,9 @@ function addPage(id, page) {
 /** The list entry for an item of the export, as the game would make it. */
 function entryFor(n) {
   const item = data.items[n];
+  // Fluids, spell parts and the like are their own sort of entry.
+  if (item.o && item.k) return { kind: 'OTHER', id: item.k, name: item.n || item.id, note: '', isNew: false,
+                                 members: [], data: null };
   return { kind: 'ITEM', id: item.k || item.id, name: item.n || item.id, note: '', isNew: false, members: [],
            data: item.s || JSON.stringify({ id: item.id, count: 1 }) };
 }
