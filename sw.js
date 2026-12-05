@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone so it opens with no connection. Raise the number after a change.
-const CACHE = 'packbrowser-9';
+const CACHE = 'packbrowser-10';
 const FILES = ['./', 'index.html', 'ui.js', 'app.js', 'recipes.js', 'board.js', 'lists.js', 'pack.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {

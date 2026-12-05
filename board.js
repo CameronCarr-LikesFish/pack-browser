@@ -175,7 +175,7 @@ function deleteList(id) {
 function saveForPc(list) {
   const name = list.title.endsWith(' (phone)') ? list.title : list.title + ' (phone)';
   saveFile(name + '.json', Lists.serialize(list, name));
-  say('Saved "' + name + '.json" to Downloads. On the PC: put it in tierlists/exports, then press Import.', true);
+  say('Saved "' + name + '.json" to Downloads. On the PC: put it in your import folder (tierlists/exports unless you changed it), then press Import.', true);
 }
 
 async function saveAllForPc() {
